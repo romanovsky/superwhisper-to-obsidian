@@ -1,0 +1,23 @@
+[package]
+name = "sw2obsidian"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Copy finished Superwhisper meeting notes into an Obsidian vault"
+publish = false
+
+[[bin]]
+name = "sw2obsidian"
+path = "src/rust/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
