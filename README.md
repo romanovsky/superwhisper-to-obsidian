@@ -9,9 +9,12 @@ flowchart LR
         meeting["Meeting recording"] --> ai["AI model generates summary"] --> summary["Meeting summary<br/>(meta.json)"]
     end
 
-    subgraph tool["superwhisper-to-obsidian"]
+    subgraph cron["cron"]
         direction TB
-        grab["Grabs new meeting summaries"] --> enrich["Names file & adds tags"] --> save["Saves note to vault"]
+        subgraph tool["superwhisper-to-obsidian"]
+            direction TB
+            grab["Grabs new meeting summaries"] --> enrich["Names file & adds tags"] --> save["Saves note to vault"]
+        end
     end
 
     subgraph obs["Obsidian"]
@@ -19,7 +22,7 @@ flowchart LR
         vault["vault/"] --> year["2026/"] --> note["2026-12-01 Meeting-about-important-stuff.md<br/>#meeting #superwhisper #y2026 #y2026-12"]
     end
 
-    sw --> tool --> obs
+    sw --> cron --> obs
 ```
 
 ```
@@ -44,6 +47,19 @@ existing note is never overwritten.
 
 Use either. **Prefer Rust if you run it from cron every minute:** it is a single native binary, so each run avoids
 starting a Python interpreter, which saves CPU.
+
+## Install with Homebrew
+
+```sh
+brew tap romanovsky/superwhisper-to-obsidian https://github.com/romanovsky/superwhisper-to-obsidian
+brew install sw2obsidian
+```
+
+To upgrade later:
+
+```sh
+brew update && brew upgrade sw2obsidian
+```
 
 ## Usage
 
@@ -75,7 +91,8 @@ mkdir -p ~/.local/bin && cp target/release/sw2obsidian ~/.local/bin/
 
 [`.github/workflows/build.yml`](.github/workflows/build.yml) builds Apple silicon (`aarch64-apple-darwin`) and
 Intel (`x86_64-apple-darwin`) binaries on every push and pull request, and uploads them as workflow artifacts
-(`sw2obsidian-<target>.tar.gz` plus a `.sha256`). Pushing a tag such as `v0.1.0` also publishes them as a GitHub release:
+(`sw2obsidian-<target>.tar.gz` plus a `.sha256`). Pushing a tag such as `v0.1.0` also publishes them as a GitHub
+release and updates [`Formula/sw2obsidian.rb`](Formula/sw2obsidian.rb):
 
 ```sh
 git tag v0.1.0 && git push origin v0.1.0
@@ -85,14 +102,24 @@ A downloaded binary is quarantined by macOS; clear it once with `xattr -d com.ap
 
 ## Run from cron
 
-Every 5 minutes (or `* * * * *` for every minute). It prints only when something was copied or went wrong, and
-every line starts with the date and time:
+Run `crontab -e` and add the following line to sync every 5 minutes (or `* * * * *` for every minute). It prints only
+when something was copied or went wrong, and every line starts with the date and time:
 
 ```cron
 */5 * * * * $HOME/.local/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1
 ```
 
-For Python, use `/usr/bin/python3 $HOME/path/to/sw2obsidian.py ~/Documents/obsidian/my-vault` instead of the binary.
+Or append it directly without opening an editor (preserving any existing crontab entries):
+
+```sh
+(crontab -l 2>/dev/null; echo '*/5 * * * * $HOME/.local/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1') | crontab -
+```
+
+Verify with `crontab -l`.
+
+If you installed via Homebrew, replace `$HOME/.local/bin/sw2obsidian` with `/opt/homebrew/bin/sw2obsidian` (Apple
+silicon) or `/usr/local/bin/sw2obsidian` (Intel). For Python, use
+`/usr/bin/python3 $HOME/path/to/sw2obsidian.py ~/Documents/obsidian/my-vault` instead of the binary.
 
 The recordings and the vault are under `~/Documents`, which macOS protects: add `/usr/sbin/cron` to
 System Settings > Privacy & Security > Full Disk Access.
