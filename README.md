@@ -2,6 +2,26 @@
 
 Copies finished [Superwhisper](https://superwhisper.com) meeting notes into an [Obsidian](https://obsidian.md) vault.
 
+```mermaid
+flowchart LR
+    subgraph sw["Superwhisper"]
+        direction TB
+        meeting["Meeting recording"] --> ai["AI model generates summary"] --> summary["Meeting summary<br/>(meta.json)"]
+    end
+
+    subgraph tool["superwhisper-to-obsidian"]
+        direction TB
+        grab["Grabs new meeting summaries"] --> enrich["Names file & adds tags"] --> save["Saves note to vault"]
+    end
+
+    subgraph obs["Obsidian"]
+        direction TB
+        vault["vault/"] --> year["2026/"] --> note["2026-12-01 Meeting-about-important-stuff.md<br/>#meeting #superwhisper #y2026 #y2026-12"]
+    end
+
+    sw --> tool --> obs
+```
+
 ```
 ~/Documents/superwhisper/recordings/<id>/meta.json   (kind "meeting")
     ->  <vault>/2026/2026-12-08 Meeting-name.md
