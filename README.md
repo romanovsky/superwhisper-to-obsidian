@@ -106,20 +106,20 @@ Run `crontab -e` and add the following line to sync every 5 minutes (or `* * * *
 when something was copied or went wrong, and every line starts with the date and time:
 
 ```cron
-*/5 * * * * $HOME/.local/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1
+*/5 * * * * /opt/homebrew/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1
 ```
 
 Or append it directly without opening an editor (preserving any existing crontab entries):
 
 ```sh
-(crontab -l 2>/dev/null; echo '*/5 * * * * $HOME/.local/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1') | crontab -
+(crontab -l 2>/dev/null; echo '*/5 * * * * /opt/homebrew/bin/sw2obsidian ~/Documents/obsidian/my-vault >> $HOME/Library/Logs/sw2obsidian.log 2>&1') | crontab -
 ```
 
 Verify with `crontab -l`.
 
-If you installed via Homebrew, replace `$HOME/.local/bin/sw2obsidian` with `/opt/homebrew/bin/sw2obsidian` (Apple
-silicon) or `/usr/local/bin/sw2obsidian` (Intel). For Python, use
-`/usr/bin/python3 $HOME/path/to/sw2obsidian.py ~/Documents/obsidian/my-vault` instead of the binary.
+On Intel Macs, Homebrew installs to `/usr/local/bin/sw2obsidian` (or use `$HOME/.local/bin/sw2obsidian` if built from
+source). For Python, use `/usr/bin/python3 $HOME/path/to/sw2obsidian.py ~/Documents/obsidian/my-vault` instead of the
+binary.
 
 The recordings and the vault are under `~/Documents`, which macOS protects: add `/usr/sbin/cron` to
 System Settings > Privacy & Security > Full Disk Access.
